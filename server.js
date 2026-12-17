@@ -12,11 +12,11 @@ const PORT = process.env.PORT || 3000;
 
 // Hjälpare för id-generering (använd den i Uppgift 3)
 function nextId() {
-  const n = tasks.length + 1;
-  return String(n).padStart(3, '0');
+    const n = tasks.length + 1;
+    return String(n).padStart(3, '0');
 }
 
-//Fördefinierad array som simulerar lagring av uppgifter
+// Fördefinierad array som simulerar lagring av uppgifter
 const tasks = []; // ändra inte namnet på denna variabel
 
 /* *** Uppsättning färdig *** */
@@ -24,38 +24,114 @@ const tasks = []; // ändra inte namnet på denna variabel
 /* ********************************************************* */
 /* *** Labb 3 start *** */
 
-/* **  Uppgift 0:
- * I terminalen, kör npm install för att installera allt som krävs för att utföra och testa labben.
- ** */
 
-/* ** Uppgift 1:
- * Importera express-modulen, skapa och starta servern.
- * Servern ska köras på porten lagrad i den *befintliga* variabeln PORT
- * Konfigurera servern så att den kan ta emot data i JSON-format.
- * Skriv din kod här nedanför: ** */
+/* ============================================
+   UPPGIFT 1
+   ============================================ */
 
-/* ** Uppgift 2:
- * Skapa endpointen GET /tasks.
- * Svaret ska bestå av hela tasks-arrayen, dvs. *alla* tasks.
- *
- * Skriv din kod här nedanför: ** */
+// Importerar Express
+const express = require("express");
 
-/* ** Uppgift 3:
- * Skapa endpointen POST /tasks. Den ska simulera att en ny uppgift (task) skapas,
- * genom att lägga till den i tasks-arrayen.
- * En task ska ha:
- *  - id: unikt, genereras med hjälpfunktionen nextId()
- *  - title: skickas av användaren, obligatorisk
- *  - dueDate: skickas av användaren
- *  - done: om uppgiften är klar eller inte (en nyskapad uppgift är inte klar)
- * Om indata är ofullständig (t.ex. title saknas) ska servern svara med en lämplig felkod.
- * Annars ska servern svara med den skapade uppgiften och en statuskod som visar att något har skapats.
- *
- * Skriv din kod här nedanför: ** */
+// Skapar vår serverapplikation
+const app = express();
 
-/* ** Uppgift 4:
- * Skapa en GET-endpoint för att hämta *en* task.
- * Id för önskad task ska tas emot som en url-parameter.
- * Servern ska svara med den task som hittas, eller med en lämplig felkod om ingen task med det id:t finns.
- *
- * Skriv din kod här nedanför: ** */
+// Gör att servern kan läsa JSON
+app.use(express.json());
+
+
+/* ============================================
+   UPPGIFT 2
+   ============================================ */
+
+// Hämtar alla uppgifter
+app.get("/tasks", (req, res) => {
+
+    // Returnerar hela arrayen
+    res.status(200).json(tasks);
+
+});
+
+
+/* ============================================
+   UPPGIFT 3
+   ============================================ */
+
+// Skapar en ny uppgift
+app.post("/tasks", (req, res) => {
+
+    // Hämtar title och dueDate från användaren
+    const { title, dueDate } = req.body;
+
+    // Kontrollerar att title finns
+    if (!title) {
+
+        return res.status(422).json({
+            error: "Title saknas"
+        });
+
+    }
+
+    // Skapar ett nytt uppgiftsobjekt
+    const newTask = {
+
+        // Genererar ett unikt ID
+        id: nextId(),
+
+        // Uppgiftens namn
+        title: title,
+
+        // Uppgiftens datum
+        dueDate: dueDate,
+
+        // En ny uppgift är inte färdig
+        done: false
+
+    };
+
+    // Sparar uppgiften i tasks-arrayen
+    tasks.push(newTask);
+
+    // Returnerar den nya uppgiften
+    res.status(201).json(newTask);
+
+});
+
+
+/* ============================================
+   UPPGIFT 4
+   ============================================ */
+
+// Hämtar en specifik uppgift
+app.get("/tasks/:id", (req, res) => {
+
+    // Hämtar ID från URL:en
+    const id = req.params.id;
+
+    // Söker efter rätt uppgift
+    const task = tasks.find(task => task.id === id);
+
+    // Om uppgiften inte hittas
+    if (!task) {
+
+        return res.status(404).json({
+            error: "Uppgiften finns inte"
+        });
+
+    }
+
+    // Skickar tillbaka uppgiften
+    res.status(200).json(task);
+
+});
+
+
+/* ============================================
+   STARTA SERVERN
+   ============================================ */
+
+// Startar servern på porten PORT
+app.listen(PORT, () => {
+
+    console.log(`Servern körs på port ${PORT}`);
+
+});
