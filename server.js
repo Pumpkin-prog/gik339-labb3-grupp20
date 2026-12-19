@@ -133,5 +133,5 @@ app.get("/tasks/:id", (req, res) => {
 app.listen(PORT, () => {
 
     console.log(`Servern körs på port ${PORT}`);
-
+    console.log('Matteos server funkar!');
 });
